@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.2.0 — 25 Desember 2026
+
+- Dukungan teks Arab kanan-ke-kiri (RTL): karaoke per kata untuk tilawah Al-Qur'an berjalan dari kanan, teruji Surah Al-Baqarah ayat 1–5
+
 ## v1.1.0 — 25 Desember 2026
 
 - Karaoke per kata: impor/ekspor enhanced LRC dengan timing tiap kata, tersimpan juga di file proyek
