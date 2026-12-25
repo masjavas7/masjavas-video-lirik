@@ -299,14 +299,16 @@ function draw(t){
  const drawLine=(L,cy,scale,alpha)=>{
   ctx.font="800 "+Math.round(fs*scale)+"px system-ui,Segoe UI,sans-serif";
   const rows=wrapWords(L.words,W*.86),lh=fs*scale*1.22,y0=cy-(rows.length-1)*lh/2;
+  const rtl=/[\u0600-\u06FF]/.test(L.text||"");
   rows.forEach((row,r)=>{const widths=row.map(o=>ctx.measureText(o.w).width);
    const gap=ctx.measureText(" ").width,total=widths.reduce((a,b)=>a+b,0)+gap*(row.length-1);
-   let x=le.x*W-total/2;
+   let x=rtl?le.x*W+total/2:le.x*W-total/2;
    row.forEach((o,i)=>{const on=t>=o.start&&t<o.end,done=t>=o.end;
     ctx.globalAlpha=(le.opacity/100)*alpha*(on?1:done?.92:.55);
     ctx.fillStyle=on?(le.color||P6[3]):(le.color||P6[5]);
     if(on){ctx.shadowColor=P6[3];ctx.shadowBlur=22*u}else{ctx.shadowColor="rgba(0,0,0,.8)";ctx.shadowBlur=12*u}
-    ctx.textAlign="left";ctx.fillText(o.w,x,y0+r*lh);x+=widths[i]+gap});});};
+    if(rtl){ctx.textAlign="right";ctx.fillText(o.w,x,y0+r*lh);x-=widths[i]+gap}
+    else{ctx.textAlign="left";ctx.fillText(o.w,x,y0+r*lh);x+=widths[i]+gap}});});};
  if(ai>=0){if(ai>0)drawLine(S.lines[ai-1],le.y*H-fs*1.55,.62,.5);
   drawLine(S.lines[ai],le.y*H,1,1);
   if(ai+1<S.lines.length)drawLine(S.lines[ai+1],le.y*H+fs*1.55,.62,.5);}
