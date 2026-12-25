@@ -24,6 +24,7 @@ Export berjalan real-time di browser (lagu 4 menit ≈ render 4 menit), jadi jan
 ## Fitur
 
 - Karaoke per kata: kata yang sedang dinyanyikan menyala, kata berikutnya menunggu
+- Teks Arab kanan-ke-kiri (RTL) untuk video tilawah Al-Qur'an
 - Enhanced LRC: impor/ekspor timing per kata (`<mm:ss.xx>kata`)
 - 24 palet warna (Senja, Neon Tokyo, Emas Mewah, Pelangi, Merah Putih, dan lainnya)
 - Spektrum audio mengikuti musik: bar tipis, bar cermin tengah, garis gelombang
