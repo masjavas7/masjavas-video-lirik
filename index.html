@@ -113,7 +113,9 @@ Kita tetap di sini</textarea>
   <div id="palettes"></div>
   <div class="hint" id="palName"></div>
 
-  <h2>5 · Spektrum &amp; Partikel</h2>
+  <h2>5 · Tampilan Lirik, Spektrum &amp; Partikel</h2>
+  <label>Mode lirik</label>
+  <select id="lyricMode"><option value="full">Baris penuh (kata aktif menyala)</option><option value="onlyActive">Hanya kata yang sedang berjalan</option></select>
   <label>Gaya spektrum</label>
   <select id="specStyle"><option value="bars">Bar tipis (MASJAVAS)</option><option value="mirror">Bar cermin tengah</option><option value="wave">Gelombang garis</option><option value="off">Mati</option></select>
   <div class="row"><div><label>Jumlah bar</label><input type="range" id="specBars" min="24" max="96" step="8" value="64"></div>
@@ -193,7 +195,7 @@ const DEF_EL={title:{x:.06,y:.10,size:100,opacity:100,color:null},
  lyric:{x:.50,y:.57,size:100,opacity:100,color:null},
  spec:{x:.50,y:.89,size:100,opacity:100,color:null}};
 let S={aspect:"16:9",pal:0,demo:true,bgImg:null,bgDark:45,bgBlur:0,
- specStyle:"bars",specBars:64,specGain:110,partType:"both",partDensity:90,partSpeed:60,
+ lyricMode:"full",specStyle:"bars",specBars:64,specGain:110,partType:"both",partDensity:90,partSpeed:60,
  el:JSON.parse(JSON.stringify(DEF_EL)),lines:[],duration:32,tapMode:false,tapIdx:0,exporting:false};
 const fmt=t=>{t=Math.max(0,t||0);return Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0")};
 const pal=()=>PALETTES[S.pal];
@@ -309,7 +311,14 @@ function draw(t){
     if(on){ctx.shadowColor=P6[3];ctx.shadowBlur=22*u}else{ctx.shadowColor="rgba(0,0,0,.8)";ctx.shadowBlur=12*u}
     if(rtl){ctx.textAlign="right";ctx.fillText(o.w,x,y0+r*lh);x-=widths[i]+gap}
     else{ctx.textAlign="left";ctx.fillText(o.w,x,y0+r*lh);x+=widths[i]+gap}});});};
- if(ai>=0){if(ai>0)drawLine(S.lines[ai-1],le.y*H-fs*1.55,.62,.5);
+ if(S.lyricMode==="onlyActive"&&ai>=0){
+  const L=S.lines[ai];let aw=L.words.find(o=>t>=o.start&&t<o.end);
+  if(!aw){const done=L.words.filter(o=>t>=o.end);aw=done[done.length-1]||L.words[0]}
+  if(aw){ctx.font="800 "+Math.round(fs*1.7)+"px system-ui,Segoe UI,sans-serif";
+   ctx.textAlign="center";ctx.globalAlpha=le.opacity/100;
+   ctx.fillStyle=le.color||P6[3];ctx.shadowColor=P6[3];ctx.shadowBlur=30*u;
+   ctx.fillText(aw.w,le.x*W,le.y*H,W*.9)}}
+ else if(ai>=0){if(ai>0)drawLine(S.lines[ai-1],le.y*H-fs*1.55,.62,.5);
   drawLine(S.lines[ai],le.y*H,1,1);
   if(ai+1<S.lines.length)drawLine(S.lines[ai+1],le.y*H+fs*1.55,.62,.5);}
  else if(S.lines.length){const nx=S.lines.find(L=>L.start>t);if(nx)drawLine(nx,le.y*H,1,.75);else drawLine(S.lines[S.lines.length-1],le.y*H,1,.45)}
@@ -402,6 +411,7 @@ function setAspect(a){S.aspect=a;
 document.querySelectorAll("#aspectRow button").forEach(b=>b.onclick=()=>setAspect(b.dataset.aspect));
 /* ---------- kontrol spektrum/partikel ---------- */
 $("specStyle").onchange=e=>S.specStyle=e.target.value;
+$("lyricMode").onchange=e=>S.lyricMode=e.target.value;
 $("specBars").oninput=e=>S.specBars=+e.target.value;
 $("specGain").oninput=e=>S.specGain=+e.target.value;
 $("partType").onchange=e=>S.partType=e.target.value;
@@ -479,7 +489,7 @@ function download(blob,name){const a=document.createElement("a");
 function projectJSON(){return JSON.stringify({app:"tool-video-lirik-masjavas",v:1,
  title:$("title").value,artist:$("artist").value,lyrics:$("lyrics").value,
  lines:S.lines.map(L=>({text:L.text,start:L.start,end:L.end,wordTimes:L.wordTimes||null})),
- aspect:S.aspect,pal:S.pal,specStyle:S.specStyle,specBars:S.specBars,specGain:S.specGain,
+ aspect:S.aspect,pal:S.pal,lyricMode:S.lyricMode,specStyle:S.specStyle,specBars:S.specBars,specGain:S.specGain,
  partType:S.partType,partDensity:S.partDensity,partSpeed:S.partSpeed,
  bgDark:S.bgDark,bgBlur:S.bgBlur,el:S.el},null,1)}
 $("btnSaveProj").onclick=()=>{download(new Blob([projectJSON()],{type:"application/json"}),
@@ -489,10 +499,10 @@ $("btnLoadProj").onclick=()=>$("fileProj").click();
 $("fileProj").onchange=async e=>{const f=e.target.files[0];if(!f)return;
  try{const p=JSON.parse(await f.text());
   $("title").value=p.title||"";$("artist").value=p.artist||"";$("lyrics").value=p.lyrics||"";
-  S.pal=p.pal||0;S.specStyle=p.specStyle||"bars";S.specBars=p.specBars||64;S.specGain=p.specGain||110;
+  S.pal=p.pal||0;S.lyricMode=p.lyricMode||"full";S.specStyle=p.specStyle||"bars";S.specBars=p.specBars||64;S.specGain=p.specGain||110;
   S.partType=p.partType||"both";S.partDensity=p.partDensity??90;S.partSpeed=p.partSpeed??60;
   S.bgDark=p.bgDark??45;S.bgBlur=p.bgBlur||0;S.el=p.el||S.el;
-  $("specStyle").value=S.specStyle;$("partType").value=S.partType;
+  $("lyricMode").value=S.lyricMode;$("specStyle").value=S.specStyle;$("partType").value=S.partType;
   document.querySelectorAll(".pal").forEach((x,j)=>x.classList.toggle("on",j===S.pal));
   $("palName").textContent="Palet: "+PALETTES[S.pal][0];
   S.lines=(p.lines||[]).map(L=>({text:L.text,start:L.start,end:L.end,wordTimes:L.wordTimes||null}));
