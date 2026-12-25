@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.3.0 — 25 Desember 2026
+
+- Mode lirik baru: **Hanya kata yang sedang berjalan** — kata aktif tampil besar menyala di tengah, kata lain disembunyikan; pilihan tersimpan di file proyek
+
 ## v1.2.0 — 25 Desember 2026
 
 - Dukungan teks Arab kanan-ke-kiri (RTL): karaoke per kata untuk tilawah Al-Qur'an berjalan dari kanan, teruji Surah Al-Baqarah ayat 1–5
